@@ -6,7 +6,8 @@ A FastAPI microservice that enables human-like product search for fashion items 
 ![Architecture diagram](docs/architecture.jpg)
 
 ## Quickstart (2k rows)
-- Download `meta_Amazon_Fashion.jsonl.gz`, extract it, and move it to `root/data/`.
+- Create a `data` directory in the project root.
+- Download `meta_Amazon_Fashion.jsonl.gz`, extract it, and move the extracted file to `root/data/`.
 
 ```shell
 cp .env.example .env  # or create .env manually
