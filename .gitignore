@@ -1,0 +1,52 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# --- Virtualenv ---
+.venv/
+venv/
+ENV/
+.envrc
+
+# --- Env / secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Tooling caches ---
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+coverage.*
+htmlcov/
+.cache/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# --- Logs ---
+*.log
+
+# --- Chroma / local data ---
+data/chroma/
+chroma/
+*.sqlite*
+*.db
+
+# --- Large datasets (keep out of git) ---
+data/*.jsonl
+data/*.jsonl.gz
+*.jsonl
+*.jsonl.gz
+
+# --- Docker ---
+*.pid
