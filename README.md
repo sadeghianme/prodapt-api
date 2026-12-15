@@ -5,6 +5,14 @@ A FastAPI microservice that enables human-like product search for fashion items 
 ## Architecture
 ![Architecture diagram](docs/architecture.jpg)
 
+## Live demo
+
+- App: https://prodapt.mehdisadeghian.com (Search tab + Documents tab with diagrams)
+- API docs: https://prodapt.mehdisadeghian.com/docs
+- UI repo: https://github.com/sadeghianme/prodapt-ui
+
+The hosted instance serves 10,000 products. `GET /products?page=1&page_size=12` browses the catalog without any LLM/embedding call.
+
 ## Quickstart (2k rows)
 - Create a `data` directory in the project root.
 - Download `meta_Amazon_Fashion.jsonl.gz`, extract it, and move the extracted file to `root/data/`.
@@ -68,7 +76,7 @@ make check
 Place your `meta_Amazon_Fashion.jsonl` in the `data/` directory.
 
 ```bash
-# Example ingestion (limited to 2,000 items for speed)
+# Example ingestion (limited to 2,000 items for speed; the hosted demo uses --limit 10000)
 uv run python -m app.ingest.ingest data/meta_Amazon_Fashion.jsonl --limit 2000
 ```
 
