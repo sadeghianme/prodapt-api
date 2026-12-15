@@ -1,0 +1,19 @@
+rows profiled: 50000
+
+field completeness:
+  title            100.0%
+  features          55.5%
+  description        8.8%
+  categories         0.0%
+  price              9.8%
+  average_rating   100.0%
+  store             96.8%
+  images           100.0%
+  details           99.7%
+  bought_together    0.0%
+
+rows with empty embedding text: 0
+embedding text chars: median=121 p95=1064 max=7181
+price: n=4875 median=$19.50 p10=$7.99 p90=$61.99
+
+top first-level categories: []

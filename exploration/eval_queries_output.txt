@@ -1,0 +1,31 @@
+corpus size: 10000
+
+Q: I need an outfit to go to the beach this summer
+  keyword       5/5 relevant   top: ELESOL Bohemian Tunic Dress, Boho Floral Print Summer Beach 
+  semantic      5/5 relevant   top: Summer Womens Cover up Beach Wear Swimwear Bikini Lace Flora
+  semantic+llm  5/5 relevant   top: Summer Womens Cover up Beach Wear Swimwear Bikini Lace Flora
+
+Q: warm jacket for winter hiking
+  keyword       5/5 relevant   top: EGALAXY Baby Girls Faux Fur Leopard Hoodies Coat Kids Winter
+  semantic      5/5 relevant   top: CAMEL CROWN Women's Waterproof Ski Jacket Winter Coat Windbr
+  semantic+llm  5/5 relevant   top: CAMEL CROWN Women's Waterproof Ski Jacket Winter Coat Windbr
+
+Q: something to wear to a wedding as a guest
+  keyword       5/5 relevant   top: HELYO Women's Elegant Cold Shoulder Dinner Party Dress Sweet
+  semantic      5/5 relevant   top: AW BRIDAL Chiffon Knee Length Dusty Rose Mother of The Bride
+  semantic+llm  5/5 relevant   top: MayriDress Maxi Dress On Sale Plus Size Clothing Party Gift 
+
+Q: comfortable shoes for standing all day at work
+  keyword       5/5 relevant   top: ORISTACO Steel Toe Work Shoes, Comfortable Casual Lightweigh
+  semantic      5/5 relevant   top: Dr. Comfort Men's Boss Diabetic Boots
+  semantic+llm  5/5 relevant   top: OrthoComfoot Men's Plantar Fasciitis Slip-Ons Sneakers, Arch
+
+Q: gift for a runner
+  keyword       0/5 relevant   top: YUNXI 3D grape Drop Earrings Cute Fruit Gold Dangle Earrings
+  semantic      4/5 relevant   top: RUNNING GIRL Women's Running Jacket, Workout Full Zip Lightw
+  semantic+llm  4/5 relevant   top: RUNNING GIRL Women's Running Jacket, Workout Full Zip Lightw
+
+precision@5 overall:
+  keyword       80%
+  semantic      96%
+  semantic+llm  96%

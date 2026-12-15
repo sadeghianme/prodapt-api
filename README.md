@@ -135,6 +135,37 @@ Key commands:
 * **Optional LLM Reranking**: Balances quality vs. cost. The system prefetches  candidates from Chroma before passing the most relevant ones to the LLM.
 * **Data Integrity**: Chroma requires metadata values to be scalar; the ingestion pipeline drops None values and stringifies non-scalars.
 
+---
+
+## Testing
+
+```bash
+uv run pytest -q            # unit + API tests (OpenAI/Chroma mocked, no key needed)
+uv run pytest -q -m live    # live tests: real OpenAI + ingested data/chroma
+make check                  # ruff, mypy, pytest
+```
+
+## Exploration & Findings
+
+See [docs/EXPLORATION.md](docs/EXPLORATION.md) for the data profile, a keyword vs semantic vs LLM-rerank comparison, limitations and next steps. Scripts:
+
+```bash
+uv run python -m exploration.explore_data ../meta_Amazon_Fashion.jsonl --limit 50000
+uv run python -m exploration.eval_queries   # needs API key + ingested data
+```
+
+## Running with the UI
+
+The API allows CORS from `localhost`/`127.0.0.1` ports 3000, 5173 and 4101. Example on a custom port:
+
+```bash
+uv run uvicorn app.main:app --port 9000
+# in semantic-ecom-ui:
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:9000 npx next dev -p 4101
+```
+
+---
+
 ## Data Management (Resetting the Store)
 
 To completely reset the vector database and start ingestion from scratch, delete the local persistence folder:
