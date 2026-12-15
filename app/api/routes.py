@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
+from app.services.browse import list_products
 from app.services.recommend import recommend
 
 router = APIRouter()
@@ -60,6 +61,33 @@ class RecommendResponse(BaseModel):
 def health() -> Dict[str, str]:
     print("Health check OK")
     return {"status": "ok"}
+
+
+class ProductsResponse(BaseModel):
+    items: List[RecommendItem]
+    total: int
+    page: int
+    page_size: int
+
+
+@router.get(
+    "/products",
+    response_model=ProductsResponse,
+    summary="Browse products (paginated)",
+    description="Paginated catalog listing for the home screen. No embedding/LLM call.",
+    tags=["catalog"],
+)
+def products(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(12, ge=1, le=48),
+) -> ProductsResponse:
+    data = list_products(page, page_size)
+    return ProductsResponse(
+        items=[RecommendItem(**i) for i in data["items"]],
+        total=data["total"],
+        page=data["page"],
+        page_size=data["page_size"],
+    )
 
 
 @router.post(
