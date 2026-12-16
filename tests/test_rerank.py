@@ -53,7 +53,9 @@ def test_rerank_orders_by_llm_adds_reason_and_ignores_unknown_ids() -> None:
     with patch.object(rr, "get_openai_client", return_value=client):
         out = rr.rerank_with_llm("beach", CANDIDATES, 5)
 
-    assert [r["id"] for r in out] == ["C", "A"]
+    # LLM picks first, unknown id dropped, remaining slots filled in vector order
+    assert [r["id"] for r in out] == ["C", "A", "B"]
+    assert "reason" not in out[2]
     assert out[0]["reason"] == "r-c" and out[0]["title"] == "Shoes"
 
     sent = client.chat.completions.create.call_args.kwargs
@@ -68,6 +70,24 @@ def test_rerank_respects_k() -> None:
         assert len(rr.rerank_with_llm("q", CANDIDATES, 2)) == 2
 
 
-def test_rerank_tolerates_empty_llm_output() -> None:
+def test_rerank_falls_back_to_vector_order_on_empty_llm_output() -> None:
     with patch.object(rr, "get_openai_client", return_value=_client_returning("{}")):
-        assert rr.rerank_with_llm("q", CANDIDATES, 2) == []
+        out = rr.rerank_with_llm("q", CANDIDATES, 2)
+    assert [r["id"] for r in out] == ["A", "B"]
+
+
+def test_rerank_bounds_llm_work_but_still_returns_k() -> None:
+    many: List[Dict[str, Any]] = [{"id": f"P{i}"} for i in range(72)]
+    content = json.dumps(
+        {"results": [{"id": f"P{i}", "reason": "x"} for i in range(15)]}
+    )
+    client = _client_returning(content)
+    with patch.object(rr, "get_openai_client", return_value=client):
+        out = rr.rerank_with_llm("q", many, 24)
+
+    sent = json.loads(
+        client.chat.completions.create.call_args.kwargs["messages"][1]["content"]
+    )
+    assert len(sent["candidates"]) == 20 and sent["k"] == 10
+    assert len(out) == 24 and len({r["id"] for r in out}) == 24
+    assert sum("reason" in r for r in out) == 10

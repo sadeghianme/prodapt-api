@@ -5,13 +5,18 @@ from typing import Any, Dict, List
 
 from app.core.openai_client import get_openai_client
 
+# LLM latency grows with the number of reasons it writes, so bound both sides.
+MAX_LLM_CANDIDATES = 20
+MAX_LLM_PICKS = 10
+
 
 def rerank_with_llm(
     query: str, candidates: List[Dict[str, Any]], k: int
 ) -> List[Dict[str, Any]]:
     """
     candidates: list of {"id","title","price","average_rating","preview",...}
-    Returns: top-k candidates with added "reason".
+    Returns: top-k results. The LLM orders and explains the best MAX_LLM_PICKS;
+    any remaining slots are filled with the other candidates in vector order.
     """
     if not candidates:
         return []
@@ -25,8 +30,9 @@ def rerank_with_llm(
             "rating": c.get("average_rating"),
             "text": (c.get("preview") or "")[:200],
         }
-        for c in candidates
+        for c in candidates[:MAX_LLM_CANDIDATES]
     ]
+    picks = min(k, MAX_LLM_PICKS)
 
     system = (
         "You are a ranking assistant for fashion product recommendations. "
@@ -36,7 +42,7 @@ def rerank_with_llm(
 
     user = {
         "query": query,
-        "k": k,
+        "k": picks,
         "candidates": compact,
         "output_format": {
             "results": [
@@ -65,13 +71,14 @@ def rerank_with_llm(
 
     by_id = {c["id"]: c for c in candidates}
     out: List[Dict[str, Any]] = []
+    used: set[str] = set()
     for item in ordered:
         pid = item.get("id")
-        if pid in by_id:
+        if pid in by_id and pid not in used and len(out) < picks:
             merged = dict(by_id[pid])
             merged["reason"] = item.get("reason")
             out.append(merged)
-        if len(out) >= k:
-            break
+            used.add(pid)
 
-    return out
+    rest = [c for c in candidates if c["id"] not in used]
+    return out + rest[: max(0, k - len(out))]
