@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Annotated, Dict, List, Optional
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app.services.browse import list_products
+from app.services.followup import build_search_query
 from app.services.recommend import recommend
 
 router = APIRouter()
@@ -26,6 +27,12 @@ class RecommendRequest(BaseModel):
         examples=[5],
     )
     use_llm: bool = Field(False, description="Enable LLM reranking + reasons")
+    history: List[Annotated[str, Field(max_length=300)]] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Earlier queries in this conversation, oldest first",
+        examples=[[]],
+    )
 
 
 class RecommendItem(BaseModel):
@@ -50,6 +57,9 @@ class RecommendItem(BaseModel):
 
 class RecommendResponse(BaseModel):
     results: List[RecommendItem]
+    search_query: Optional[str] = Field(
+        None, description="Query actually searched (only for follow-ups)"
+    )
 
 
 @router.get(
@@ -127,5 +137,9 @@ def products(
     },
 )
 def recommend_endpoint(payload: RecommendRequest) -> RecommendResponse:
-    results = recommend(payload.query, payload.k, use_llm=payload.use_llm)
-    return RecommendResponse(results=[RecommendItem(**r) for r in results])
+    query = build_search_query(payload.query, payload.history)
+    results = recommend(query, payload.k, use_llm=payload.use_llm)
+    return RecommendResponse(
+        results=[RecommendItem(**r) for r in results],
+        search_query=query if payload.history else None,
+    )
