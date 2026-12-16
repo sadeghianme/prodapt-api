@@ -47,7 +47,9 @@ def test_recommend_semantic_only_returns_results() -> None:
     assert body["results"][0]["id"] == "B00TEST123"
     assert body["results"][0]["title"] == "Summer Beach Dress"
 
-    mock_fn.assert_called_once_with("outfit for beach summer", 5, use_llm=False)
+    mock_fn.assert_called_once_with(
+        "outfit for beach summer", 5, use_llm=False, min_rating=None, max_price=None
+    )
 
 
 def test_recommend_with_llm_flag_is_forwarded() -> None:
@@ -66,7 +68,9 @@ def test_recommend_with_llm_flag_is_forwarded() -> None:
 
     assert r.status_code == 200
     assert r.json()["results"][0]["reason"] == "Good for sun protection."
-    mock_fn.assert_called_once_with("beach sun protection", 3, use_llm=True)
+    mock_fn.assert_called_once_with(
+        "beach sun protection", 3, use_llm=True, min_rating=None, max_price=None
+    )
 
 
 def test_recommend_validation_rejects_empty_query() -> None:

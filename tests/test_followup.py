@@ -41,7 +41,7 @@ def test_llm_failure_falls_back_to_concatenation(monkeypatch):
 def test_endpoint_searches_the_rewritten_query(monkeypatch):
     seen = {}
 
-    def fake_recommend(query, k, use_llm=False):
+    def fake_recommend(query, k, **kwargs):
         seen["query"] = query
         return []
 

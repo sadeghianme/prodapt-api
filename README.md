@@ -160,6 +160,16 @@ curl -s -X POST http://127.0.0.1:8000/recommend \
 
 Here `search_query` comes back as `"black outfit for beach summer"`.
 
+### Filters
+
+Optional `min_rating` (0-5, also requires 10+ reviews) and `max_price` (USD) are applied as a Chroma metadata `where` filter before the vector search ranks results. Every product has a rating; only about 11% have a price, so `max_price` searches a much smaller set.
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"query":"outfit for beach summer","k":5,"min_rating":4,"max_price":30}' | python -m json.tool
+```
+
 ---
 
 ## Docker Support
@@ -198,7 +208,7 @@ Key commands:
 ### Known limitations and next steps
 
 * No keyword/BM25 search: exact brands, sizes or model codes can be missed. Next: BM25 plus reciprocal rank fusion, kept only if a labelled query set shows a gain.
-* No structured filters (price, rating, size): price exists for only ~10% of products.
+* Filters are explicit controls only: "under $30" typed in the query is not extracted yet (next: LLM extraction into the same `where` filter). Color, size and brand are under 5% populated as fields, so they would need enrichment from titles at ingestion first.
 * `details` not embedded: adding brand and material is the cheapest quality win.
 * Evaluation is small (5 queries, heuristic labels); a larger labelled set is needed before tuning `k` or prompts.
 * Production hardening: rate limiting and auth on `/recommend`, logging when the LLM falls back, a shared Chroma client, and a product database behind the vector store.

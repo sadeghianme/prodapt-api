@@ -27,6 +27,19 @@ class RecommendRequest(BaseModel):
         examples=[5],
     )
     use_llm: bool = Field(False, description="Enable LLM reranking + reasons")
+    min_rating: Optional[float] = Field(
+        None,
+        ge=0,
+        le=5,
+        description="Only products rated at least this (and with 10+ reviews)",
+        examples=[None],
+    )
+    max_price: Optional[float] = Field(
+        None,
+        gt=0,
+        description="Only products at or under this price (USD). About 11% of products have a price.",
+        examples=[None],
+    )
     history: List[Annotated[str, Field(max_length=300)]] = Field(
         default_factory=list,
         max_length=5,
@@ -138,7 +151,13 @@ def products(
 )
 def recommend_endpoint(payload: RecommendRequest) -> RecommendResponse:
     query = build_search_query(payload.query, payload.history)
-    results = recommend(query, payload.k, use_llm=payload.use_llm)
+    results = recommend(
+        query,
+        payload.k,
+        use_llm=payload.use_llm,
+        min_rating=payload.min_rating,
+        max_price=payload.max_price,
+    )
     return RecommendResponse(
         results=[RecommendItem(**r) for r in results],
         search_query=query if payload.history else None,
